@@ -1,0 +1,63 @@
+services:
+  - type: web
+    name: skillup-api
+    runtime: docker
+    plan: starter
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    envVars:
+      - key: ASPNETCORE_ENVIRONMENT
+        value: Production
+      # Render automatically sets PORT env var, we'll use it in Program.cs
+      # ASPNETCORE_URLS will be set dynamically using PORT
+      - key: ConnectionStrings__DefaultConnection
+        fromDatabase:
+          name: skillup-db
+          property: connectionString
+      # JWT Configuration
+      - key: Jwt__Secret
+        sync: false
+        # Generate a secure secret key (min 32 characters)
+        # Example: openssl rand -base64 32
+      - key: Jwt__Issuer
+        value: SkillUp
+      - key: Jwt__Audience
+        value: SkillUp.Web
+      - key: Jwt__ExpiresMinutes
+        value: "60"
+      - key: Jwt__RefreshTokenExpireDays
+        value: "7"
+      
+      # Google OAuth Configuration
+      - key: Google__ClientId
+        sync: false
+        # Get from Google Cloud Console: https://console.cloud.google.com/
+        # Example: 766419365895-xxxxx.apps.googleusercontent.com
+      
+      # Gemini AI Configuration (for RAG/Chatbot)
+      - key: Gemini__ApiKey
+        sync: false
+        # Get from Google AI Studio: https://aistudio.google.com/app/apikey
+        # Example: AIzaSy...
+      
+      # Cloudinary Configuration (for file uploads)
+      - key: Cloudinary__CloudName
+        sync: false
+      - key: Cloudinary__ApiKey
+        sync: false
+      - key: Cloudinary__ApiSecret
+        sync: false
+      
+      # Azure Storage (optional, if using)
+      - key: AzureStorage__ConnectionString
+        sync: false
+      - key: AzureStorage__ContainerName
+        sync: false
+
+databases:
+  - name: skillup-db
+    plan: starter
+    databaseName: skillup
+    user: skillup_user
+

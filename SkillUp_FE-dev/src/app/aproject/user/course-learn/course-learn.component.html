@@ -1,0 +1,187 @@
+<mat-card
+    class="tagus-card mb-25"
+>
+    <div class="row justify-content-between">
+        <div class="col-md-8 learn-main">
+            <div class="course-details-header mb-25 border-radius ">
+                <!-- Debug info -->
+                <div *ngIf="!currentSubLesson?.contentUrl" class="alert alert-warning">
+                    <strong>Debug:</strong> Video URL is not available
+                    <br>currentSubLesson: {{currentSubLesson | json}}
+                </div>
+                
+                <!-- Video player -->
+                <video #videoElement *ngIf="currentSubLesson?.contentUrl" controls class="border-radius video-player" 
+                       (error)="onVideoError($event)"
+                       (loadstart)="onVideoLoadStart()"
+                       (canplay)="onVideoCanPlay()"
+                       (loadeddata)="onVideoLoadedData()">
+                    <source [src]="currentSubLesson?.contentUrl" type="video/mp4">
+                    <source [src]="currentSubLesson?.contentUrl" type="video/webm">
+                    <source [src]="currentSubLesson?.contentUrl" type="video/ogg">
+                    Your browser does not support the video tag.
+                </video>
+                
+                <!-- Fallback nếu không có video -->
+                <div *ngIf="!currentSubLesson?.contentUrl" class="no-video-placeholder border-radius d-flex align-items-center justify-content-center" 
+                     style="height: 300px; background-color: #f5f5f5; border: 2px dashed #ccc;">
+                    <p class="text-muted">Video is not available</p>
+                </div>
+                <div class="position-relative">
+                    <div class="d-md-flex mb-25 align-items-center">
+                        <!-- <img src="img/lms/lms1.jpg" class="border-radius" width="100" alt="lms"> -->
+                        <h3 class="mb-0 ms-20 text-white">{{currentSubLesson?.title || 'Select a lesson'}}</h3>
+                    </div>
+                    <p class="text-white">{{currentSubLesson?.description || 'No description'}}</p>
+                    <!-- <a mat-raised-button routerLink="/" class="tagus mt-10">Next Tutorial</a>/ -->
+                    <span class="time text-white d-block fw-bold">{{formatDuration(currentSubLesson?.duration || 0)}}</span>
+                </div>
+            </div>
+            <div class="course-details-desc pb-0">
+                <div class="d-md-flex meta border-none justify-content-space-between align-items-center">
+                    <ul class="list mb-0 d-md-flex mt-0 ps-0">
+                        <li class="gray-color fw-semibold">
+                            Course For
+                            <span class="d-block fw-semibold position-relative"><i class="ri-bar-chart-2-line"></i> {{detail?.targetLevel || ''}}</span>
+                        </li>
+                        <li class="gray-color fw-semibold">
+                            Intructor
+                            <div class="d-flex align-items-center">
+                                <img src="img/user/user2.jpg" class="rounded-circle" width="30" alt="user">
+                                <span class="d-block fw-semibold">{{detail?.createdByName || ''}}</span>
+                            </div>
+                        </li>
+                        <li class="gray-color fw-semibold">
+                            Course Duration
+                            <span class="d-block fw-semibold position-relative"><i class="ri-time-line"></i> {{formatDuration(detail?.duration || 0)}}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="course-details-desc">
+                <mat-accordion multi>
+                    <mat-expansion-panel *ngFor="let lesson of detail?.lessons">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                {{lesson.title}}
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="mb-0 mt-0 ps-0 content-list">
+                            <li *ngFor="let subLesson of lesson.subLessons">
+                                <a (click)="selectSubLesson(subLesson)"
+                                   class="d-flex align-items-center justify-content-space-between"
+                                   [class.disabled-link]="!isLearnNext(subLesson)"
+                                   [class.active-lesson]="currentSubLesson?.id === subLesson.id"
+                                   style="cursor: pointer;">
+                                    <span class="d-block gray-color fw-medium position-relative">
+                                        <i class="ri-checkbox-circle-fill" style="color: green;" *ngIf="subLesson.isCompleted"></i>
+                                        <i class="ri-play-circle-line" *ngIf="!subLesson.isCompleted && isLearnNext(subLesson)"></i>
+                                        <i class="ri-git-repository-private-fill" style="color: black;" *ngIf="!isLearnNext(subLesson)"></i>
+                                         {{subLesson.title}}
+                                    </span>
+                                    <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                                                color: white;
+                                                                padding: 4px 12px;
+                                                                border-radius: 6px;
+                                                                font-size: 12px;
+                                                                font-weight: 600;">
+                                        {{formatDuration(subLesson.duration || 0)}}
+                                    </span>
+                                </a>
+                            </li>
+                        </ul>
+                    </mat-expansion-panel>
+                    
+                    <mat-expansion-panel *ngIf="detail?.quiz">
+                        <mat-expansion-panel-header>
+                            <mat-panel-title>
+                                Final Quiz
+                                <!-- Passed: Green -->
+                                <span class="ms-10" *ngIf="detail?.quiz?.isCompleted && (detail?.quiz?.userScore ?? 0) >= (detail?.quiz?.passScore ?? 70)"
+                                      style="color: #22c55e; font-weight: bold;">
+                                    <i class="ri-check-line"></i> Passed
+                                </span>
+                                <!-- Failed: Red -->
+                                <span class="ms-10" *ngIf="detail?.quiz?.isCompleted && (detail?.quiz?.userScore ?? 0) < (detail?.quiz?.passScore ?? 70)"
+                                      style="color: #ef4444; font-weight: bold;">
+                                    <i class="ri-close-line"></i> Failed
+                                </span>
+                            </mat-panel-title>
+                        </mat-expansion-panel-header>
+                        <ul class="mb-0 mt-0 ps-0 content-list">
+                            <!-- Not started yet - can take quiz -->
+                            <li *ngIf="!detail?.quiz?.isCompleted" [class]="detail?.progressPct !== 100 ? 'disabled-link' : ''">
+                                <a routerLink="/quiz/{{detail?.quiz?.quizId}}" class="d-flex align-items-center justify-content-space-between">
+                                    <span class="d-block gray-color fw-medium position-relative">
+                                        <i class="ri-play-circle-line"></i>
+                                        Quiz: {{detail?.quiz?.title || 'Final Quiz'}}
+                                    </span>
+                                </a>
+                            </li>
+
+                            <!-- Passed - View only, no retake -->
+                            <li *ngIf="detail?.quiz?.isCompleted && (detail?.quiz?.userScore ?? 0) >= (detail?.quiz?.passScore ?? 70)">
+                                <div class="d-flex align-items-center justify-content-space-between">
+                                    <span class="d-block gray-color fw-medium position-relative">
+                                        <i class="ri-checkbox-circle-fill" style="color: #22c55e;"></i>
+                                        Quiz: {{detail?.quiz?.title || 'Final Quiz'}}
+                                    </span>
+                                    <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                                                color: white;
+                                                                padding: 4px 12px;
+                                                                border-radius: 6px;
+                                                                font-size: 12px;
+                                                                font-weight: 600;">
+                                        {{detail?.quiz?.userScore}}%
+                                    </span>
+                                </div>
+                            </li>
+
+                            <!-- Failed - Can retake -->
+                            <li *ngIf="detail?.quiz?.isCompleted && (detail?.quiz?.userScore ?? 0) < (detail?.quiz?.passScore ?? 70)">
+                                <div class="d-flex align-items-center justify-content-space-between">
+                                    <div class="d-flex flex-column">
+                                        <span class="d-block gray-color fw-medium position-relative">
+                                            <i class="ri-close-circle-fill" style="color: #ef4444;"></i>
+                                            Quiz: {{detail?.quiz?.title || 'Final Quiz'}}
+                                        </span>
+                                        <!-- Attempts info for failed quiz -->
+                                        <span *ngIf="detail?.quiz?.attemptLimit && (detail?.quiz?.attemptLimit ?? 0) > 0" 
+                                              style="color: #ef4444; font-size: 11px; font-weight: 500; margin-top: 4px; margin-left: 24px;">
+                                            <i class="ri-error-warning-line"></i>
+                                            Attempts remaining: {{detail?.quiz?.remainingAttempts ?? detail?.quiz?.attemptLimit}}/{{detail?.quiz?.attemptLimit}}
+                                            <span *ngIf="(detail?.quiz?.remainingAttempts ?? 0) === 0" style="color: #dc2626; font-weight: 600;">
+                                                (No attempts left)
+                                            </span>
+                                        </span>
+                                    </div>
+                                    <div class="d-flex align-items-center gap-2" style="flex-shrink: 0;">
+                                        <span class="badge" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                                                                    color: white;
+                                                                    padding: 4px 12px;
+                                                                    border-radius: 6px;
+                                                                    font-size: 12px;
+                                                                    font-weight: 600;">
+                                            {{detail?.quiz?.userScore}}%
+                                        </span>
+                                        <a routerLink="/quiz/{{detail?.quiz?.quizId}}"
+                                           class="btn btn-sm btn-outline-primary"
+                                           style="padding: 4px 12px; font-size: 12px; white-space: nowrap;"
+                                           *ngIf="(detail?.quiz?.remainingAttempts ?? 0) > 0">
+                                            <i class="ri-refresh-line"></i> Retake
+                                        </a>
+                                    </div>
+                                </div>
+                            </li>
+                        </ul>
+                    </mat-expansion-panel>
+                </mat-accordion>
+            </div>
+        </div>
+    </div>
+    
+    
+</mat-card>

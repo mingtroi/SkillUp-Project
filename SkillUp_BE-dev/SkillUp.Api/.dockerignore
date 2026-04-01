@@ -1,0 +1,31 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+**/out/
+
+# Visual Studio
+.vs/
+.vscode/
+
+# User / OS files
+*.user
+*.suo
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Logs
+*.log
+Logs/
+
+# Environment files
+.env
+*.env
+appsettings.Development.json
+
+# Do NOT ignore Dockerfile !!!

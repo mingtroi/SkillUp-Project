@@ -1,0 +1,318 @@
+// Statistics Cards
+.stats-card {
+  .icon-box {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 15px;
+
+    mat-icon {
+      color: white;
+    }
+
+    &.primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    &.success {
+      background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+    }
+
+    &.info {
+      background: linear-gradient(135deg, #3498db 0%, #85c1e9 100%);
+    }
+
+    &.warning {
+      background: linear-gradient(135deg, #f39c12 0%, #f7dc6f 100%);
+    }
+  }
+
+  .stats-content {
+    h3 {
+      font-size: 32px;
+      font-weight: 700;
+      color: #2c3e50;
+      margin-bottom: 5px;
+    }
+
+    span {
+      font-size: 14px;
+      color: #7f8c8d;
+      font-weight: 500;
+    }
+  }
+}
+
+.user-info {
+  display: flex;
+  gap: 10px;
+}
+
+.ms-auto {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  button {
+    padding: 18px 20px !important;
+  }
+}
+
+// Filter fields alignment - ensure all elements align properly
+.d-flex.align-items-center.gap-2 {
+  align-items: center !important;
+  
+  mat-form-field.filter-field {
+    margin-bottom: 0 !important;
+    margin-top: 0 !important;
+    align-self: center;
+    
+    ::ng-deep {
+      .mat-mdc-form-field-subscript-wrapper {
+        margin-top: 0 !important;
+        position: absolute;
+      }
+      
+      .mat-mdc-text-field-wrapper {
+        padding-bottom: 0 !important;
+      }
+      
+      .mat-mdc-form-field-bottom-align {
+        min-height: 0 !important;
+        height: 0 !important;
+      }
+      
+      .mat-mdc-form-field-infix {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+      }
+    }
+  }
+  
+  button {
+    align-self: center;
+    height: fit-content;
+  }
+}
+
+// Filter fields alignment
+.filter-field {
+  margin-bottom: 0 !important;
+  
+  ::ng-deep .mat-mdc-form-field-subscript-wrapper {
+    margin-top: 0 !important;
+  }
+  
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    padding-bottom: 0 !important;
+  }
+  
+  ::ng-deep .mat-mdc-form-field-bottom-align {
+    min-height: 0 !important;
+  }
+}
+
+// Ensure all filter elements align properly
+.d-flex.align-items-center.gap-2 {
+  align-items: center !important;
+  
+  mat-form-field {
+    margin-bottom: 0 !important;
+    align-self: center;
+  }
+  
+  button {
+    align-self: center;
+    height: fit-content;
+  }
+}
+
+// Navigation Tabs
+.nav-tabs-container {
+  .nav-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+
+    button {
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 500;
+      transition: all 0.3s ease;
+
+      &.outline {
+        background: transparent;
+        border: 1px solid #e2e8f0;
+        color: #64748b;
+
+        &:hover {
+          background: #f8fafc;
+          border-color: #cbd5e1;
+        }
+      }
+
+      mat-icon {
+        margin-right: 6px;
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+// Loading
+.loading-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 60px;
+}
+
+// Table
+.path-info {
+  max-width: 400px;
+
+  .description {
+    max-width: 100%;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+.small-icon {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 4px;
+}
+
+.no-data {
+  text-align: center;
+  padding: 60px 20px;
+  color: #64748b;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    color: #cbd5e1;
+    margin-bottom: 16px;
+  }
+
+  p {
+    font-size: 16px;
+    margin: 0;
+  }
+}
+
+// Placeholder Content
+.placeholder-content {
+  text-align: center;
+  padding: 80px 20px;
+
+  mat-icon {
+    font-size: 80px;
+    width: 80px;
+    height: 80px;
+    color: #cbd5e1;
+    margin-bottom: 20px;
+  }
+
+  h4 {
+    font-size: 24px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #2c3e50;
+  }
+
+  p {
+    font-size: 16px;
+    margin-bottom: 12px;
+  }
+
+  ul {
+    display: inline-block;
+    max-width: 600px;
+    margin: 20px auto;
+
+    li {
+      padding: 8px 0;
+      color: #64748b;
+    }
+  }
+}
+
+// Level Badge Styles
+.badge {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 12px;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+
+  &.level-intern {
+    background: #e0f2fe !important;
+    color: #0369a1 !important;
+  }
+
+  &.level-fresher {
+    background: #dcfce7 !important;
+    color: #15803d !important;
+  }
+
+  &.level-junior {
+    background: #d4f4dd !important;
+    color: #10b981 !important;
+  }
+
+  &.level-middle {
+    background: #fef3c7 !important;
+    color: #d97706 !important;
+  }
+
+  &.level-senior {
+    background: #fed7aa !important;
+    color: #c2410c !important;
+  }
+
+  &.level-leader {
+    background: #fecaca !important;
+    color: #b91c1c !important;
+  }
+
+  &.level-default {
+    background: #e5e7eb !important;
+    color: #6b7280 !important;
+  }
+}
+
+// Responsive
+
+@media (max-width: 768px) {
+  .stats-card {
+    margin-bottom: 15px;
+  }
+
+  .nav-tabs-container .nav-tabs {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .path-info {
+    max-width: 100%;
+  }
+}
